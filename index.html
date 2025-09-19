@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Search Widget</title>
+    <style>
+        .search-container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .search-input:focus {
+            border-color: #4285f4;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+        
+        .search-results {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .search-stats {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .search-result {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #4285f4;
+        }
+        
+        .result-title {
+            font-weight: bold;
+            color: #1a0dab;
+            margin-bottom: 5px;
+        }
+        
+        .result-content {
+            color: #333;
+            line-height: 1.4;
+        }
+        
+        .highlight {
+            background-color: #ffeb3b;
+            padding: 1px 2px;
+            border-radius: 2px;
+        }
+        
+        .clear-button {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .clear-button:hover {
+            background: #d32f2f;
+        }
+        
+        /* Sample content styling */
+        .content-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        
+        .content-section h2 {
+            color: #333;
+            border-bottom: 2px solid #4285f4;
+            padding-bottom: 5px;
+        }
+        
+        .sop-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        .sop-title {
+            font-weight: bold;
+            color: #1976d2;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="search-container">
+        <div class="search-box">
+            <input 
+                type="text" 
+                class="search-input" 
+                id="searchInput" 
+                placeholder="Search this page... (try 'dog walk', 'emergency', 'first visit')"
+            >
+            <span class="search-icon">🔍</span>
+        </div>
+        
+        <div class="search-results" id="searchResults">
+            <div class="search-stats" id="searchStats"></div>
+            <div id="resultsContainer"></div>
+            <button class="clear-button" onclick="clearSearch()">Clear Results</button>
+        </div>
+    </div>
+
+    <!-- Sample content that would be on your actual page -->
+    <div class="content-section">
+        <h2>Policy Section</h2>
+        <div class="sop-item">
+            <div class="sop-title">SOP: Daily Uniform and Dress Code</div>
+            <div>Guidelines for professional appearance and required uniform components for all team members.</div>
+        </div>
+        <div class="sop-item">
+            <div class="sop-title">SOP: Using Slack</div>
+            <div>Communication protocols for team collaboration and client updates through Slack channels.</div>
+        </div>
+        <div class="sop-item">
+            <div class="sop-title">SOP: Requesting Time Off Policy</div>
+            <div>Procedures for scheduling vacation time, sick leave, and other time off requests.</div>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <h2>Operations Section</h2>
+        <div class="sop-item">
+            <div class="sop-title">SOP: First Visit Preparedness</div>
+            <div>Complete preparation checklist for initial client visits including route planning, key access, and pet profile review.</div>
+        </div>
+        <div class="sop-item">
+            <div class="sop-title">SOP: Executing a Dog Walk</div>
+            <div>Step-by-step procedures for safe and effective dog walking services including leash handling and behavioral monitoring.</div>
+        </div>
+        <div class="sop-item">
+            <div class="sop-title">SOP: Key Handling and Lockbox Access</div>
+            <div>Security protocols for property access, key management, and backup entry procedures.</div>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <h2>Emergency Section</h2>
+        <div class="sop-item">
+            <div class="sop-title">SOP: Pet First Aid and Injury Response</div>
+            <div>Emergency medical procedures for pet injuries, illness symptoms, and veterinary contact protocols.</div>
+        </div>
+        <div class="sop-item">
+            <div class="sop-title">SOP: Handling Dog Fights or Aggressive Behavior</div>
+            <div>Safety procedures for managing aggressive pets, de-escalation techniques, and emergency response protocols.</div>
+        </div>
+        <div class="sop-item">
+            <div class="sop-title">SOP: Handling Lost Pets and Pet Escapes</div>
+            <div>Immediate response procedures for escaped pets, search protocols, and client communication requirements.</div>
+        </div>
+    </div>
+
+    <script>
+        let searchResults = [];
+        
+        function performSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultsContainer = document.getElementById('resultsContainer');
+            const searchStats = document.getElementById('searchStats');
+            const searchResultsDiv = document.getElementById('searchResults');
+            
+            // Clear previous highlights
+            clearHighlights();
+            
+            if (searchTerm.length < 2) {
+                searchResultsDiv.style.display = 'none';
+                return;
+            }
+            
+            // Find all searchable content
+            const searchableElements = document.querySelectorAll('.content-section, .sop-item, .sop-title');
+            searchResults = [];
+            
+            searchableElements.forEach((element, index) => {
+                const textContent = element.textContent.toLowerCase();
+                const originalText = element.textContent;
+                
+                if (textContent.includes(searchTerm)) {
+                    // Find the section this element belongs to
+                    let sectionTitle = 'Content';
+                    const section = element.closest('.content-section');
+                    if (section) {
+                        const h2 = section.querySelector('h2');
+                        if (h2) sectionTitle = h2.textContent;
+                    }
+                    
+                    // Get the title if it's an SOP item
+                    let itemTitle = originalText;
+                    if (element.classList.contains('sop-item')) {
+                        const titleElement = element.querySelector('.sop-title');
+                        if (titleElement) itemTitle = titleElement.textContent;
+                    } else if (element.classList.contains('sop-title')) {
+                        itemTitle = originalText;
+                    }
+                    
+                    // Create highlighted content snippet
+                    const snippet = createHighlightedSnippet(originalText, searchTerm);
+                    
+                    searchResults.push({
+                        title: itemTitle,
+                        section: sectionTitle,
+                        content: snippet,
+                        element: element
+                    });
+                    
+                    // Highlight in the original content
+                    highlightInElement(element, searchTerm);
+                }
+            });
+            
+            // Display results
+            displayResults(searchTerm);
+        }
+        
+        function createHighlightedSnippet(text, searchTerm) {
+            const regex = new RegExp(`(${escapeRegex(searchTerm)})`, 'gi');
+            let snippet = text;
+            
+            // If text is long, create a snippet around the search term
+            if (text.length > 150) {
+                const index = text.toLowerCase().indexOf(searchTerm.toLowerCase());
+                const start = Math.max(0, index - 75);
+                const end = Math.min(text.length, index + 75);
+                snippet = (start > 0 ? '...' : '') + text.substring(start, end) + (end < text.length ? '...' : '');
+            }
+            
+            return snippet.replace(regex, '<span class="highlight">$1</span>');
+        }
+        
+        function highlightInElement(element, searchTerm) {
+            const regex = new RegExp(`(${escapeRegex(searchTerm)})`, 'gi');
+            const walker = document.createTreeWalker(
+                element,
+                NodeFilter.SHOW_TEXT,
+                null,
+                false
+            );
+            
+            const textNodes = [];
+            let node;
+            while (node = walker.nextNode()) {
+                if (node.textContent.toLowerCase().includes(searchTerm.toLowerCase())) {
+                    textNodes.push(node);
+                }
+            }
+            
+            textNodes.forEach(textNode => {
+                const highlightedHTML = textNode.textContent.replace(regex, '<span class="highlight">$1</span>');
+                if (highlightedHTML !== textNode.textContent) {
+                    const wrapper = document.createElement('span');
+                    wrapper.innerHTML = highlightedHTML;
+                    textNode.parentNode.replaceChild(wrapper, textNode);
+                }
+            });
+        }
+        
+        function displayResults(searchTerm) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const searchStats = document.getElementById('searchStats');
+            const searchResultsDiv = document.getElementById('searchResults');
+            
+            if (searchResults.length === 0) {
+                searchStats.textContent = `No results found for "${searchTerm}"`;
+                resultsContainer.innerHTML = '<div style="color: #666; padding: 20px; text-align: center;">Try different keywords or check your spelling.</div>';
+            } else {
+                searchStats.textContent = `Found ${searchResults.length} result${searchResults.length === 1 ? '' : 's'} for "${searchTerm}"`;
+                
+                resultsContainer.innerHTML = searchResults.map(result => `
+                    <div class="search-result" onclick="scrollToElement(this)" data-element-index="${searchResults.indexOf(result)}">
+                        <div class="result-title">${result.title}</div>
+                        <div style="font-size: 12px; color: #666; margin-bottom: 5px;">${result.section}</div>
+                        <div class="result-content">${result.content}</div>
+                    </div>
+                `).join('');
+            }
+            
+            searchResultsDiv.style.display = 'block';
+        }
+        
+        function scrollToElement(resultElement) {
+            const index = parseInt(resultElement.getAttribute('data-element-index'));
+            const targetElement = searchResults[index].element;
+            targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Add a temporary highlight to the scrolled-to element
+            targetElement.style.background = '#e3f2fd';
+            setTimeout(() => {
+                targetElement.style.background = '';
+            }, 2000);
+        }
+        
+        function clearHighlights() {
+            const highlighted = document.querySelectorAll('.highlight');
+            highlighted.forEach(element => {
+                const parent = element.parentNode;
+                parent.replaceChild(document.createTextNode(element.textContent), element);
+                parent.normalize();
+            });
+        }
+        
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').style.display = 'none';
+            clearHighlights();
+            searchResults = [];
+        }
+        
+        function escapeRegex(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+        
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', performSearch);
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+        
+        // Clear search when escape is pressed
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                clearSearch();
+            }
+        });
+    </script>
+</body>
+</html>
